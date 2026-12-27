@@ -140,7 +140,7 @@ module NINJAKUN_MAIN
 	input			hs_access
 );
 
-`include "rtl/defs.v"
+`include "defs.v" // FES: Quartus resolves includes relative to this RTL file.
 
 wire	SHCLK = CLK24M;
 wire	INPCL = CLK24M;

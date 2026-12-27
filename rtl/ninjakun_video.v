@@ -31,7 +31,7 @@ module NINJAKUN_VIDEO
 	input				ROMEN,
 	input   [1:0]       HWTYPE
 );
-`include "rtl/defs.v"
+`include "defs.v" // FES: Quartus resolves includes relative to this RTL file.
 
 assign VBLK = (PV>=193);
 

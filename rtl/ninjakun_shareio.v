@@ -48,7 +48,7 @@ module NINJAKUN_IO_VIDEO
 	input			hs_write,
 	input			hs_access
 );
-`include "rtl/defs.v"
+`include "defs.v" // FES: Quartus resolves includes relative to this RTL file.
 
 wire  [9:0]	FGVAD;
 wire [15:0]	FGVDT;
@@ -208,7 +208,7 @@ module NINJAKUN_PSG
 	input [7:0] 	CTR2,
 	input VBLK
 );
-`include "rtl/defs.v"
+`include "defs.v" // FES: Quartus resolves includes relative to this RTL file.
 
 wire [7:0] OD0, OD1;
 
