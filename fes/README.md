@@ -18,6 +18,6 @@ High scores are not saved.
   The MRA selects Ninja-Kun, Nova 2001 or Raiders5.
 - The control multiplexer drives variables and the RAM, video and
   high-score nets are declared before use.
-- Both writable palette RAM ports use the 48 MHz master clock. Enables
+- CPU and pixel accesses share one 48 MHz palette RAM port. Enables
   select the original 24 MHz CPU and 6 MHz pixel rising edges. The pixel
   port runs on phase 3 and the CPU port on even phases of the divider.

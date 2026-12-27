@@ -95,37 +95,43 @@ end
 endmodule
 
 
-// FES: Agilex 5 requires a common clock for two writable RAM ports.
-// Keep each registered read output unchanged during writes and idle phases.
+// FES: the CPU and pixel enables are mutually exclusive. Share a single
+// synchronous RAM port instead of inferring two independently writable ports.
 module DPRAM200
 (
 	input				CLK, CE0,
 	input	   [8:0]	AD0,
 	input				WE0,
 	input      [7:0]	WD0,
-	output reg [7:0]	RD0,
+	output wire [7:0]	RD0,
 	
 	input				CE1,
 	input	   [8:0]	AD1,
 	input				WE1,
 	input      [7:0]	WD1,
-	output reg [7:0]	RD1
+	output wire [7:0]	RD1
 );
 
 reg [7:0] core[0:511];
-
+wire [8:0] addr = CE1 ? AD1 : AD0;
+wire write = (CE0 && WE0) || (CE1 && WE1);
+reg [7:0] data;
 always @(posedge CLK) begin
-    if (CE0) begin
-        if (WE0) core[AD0] <= WD0;
-        else RD0 <= core[AD0];
-    end
+    if (write) core[addr] <= CE1 ? WD1 : WD0;
+    else data <= core[addr];
 end
 
+// Forward the synchronous result on its original cycle. Save it before the
+// next access so writes, idle cycles and the other reader leave it intact.
+reg read0, read1;
+reg [7:0] held0, held1;
 always @(posedge CLK) begin
-    if (CE1) begin
-        if (WE1) core[AD1] <= WD1;
-        else RD1 <= core[AD1];
-    end
+    read0 <= CE0 && !WE0;
+    read1 <= CE1 && !WE1;
+    if (read0) held0 <= data;
+    if (read1) held1 <= data;
 end
+assign RD0 = read0 ? data : held0;
+assign RD1 = read1 ? data : held1;
 
 endmodule
