@@ -29,9 +29,10 @@ wire [3:0] OTHP = (POUT[3:0]==1) ? POUT[7:4] : POUT[3:0];
 reg  [9:0] radr0=0,radr1=1;
 wire [7:0] POUTi;
 
-dpram #(8,10) ldbuf(
-	VCLKx4, WPEN, {PV[0], 1'b0, WPAD}, WPIX, 8'd0,
-	VCLKx4, (radr0==radr1), radr0, 8'd0, POUTi);
+// FES: infer both ports on VCLKx4 and omit the unused renderer output.
+fes_linebuf ldbuf(
+	.clk(VCLKx4), .render(WPEN), .dst({PV[0], 1'b0, WPAD}), .pixel(WPIX),
+	.clear(radr0==radr1), .src(radr0), .data(POUTi));
 
 always @(posedge VCLKx4) begin 
 	radr0 <= {~PV[0],PH};

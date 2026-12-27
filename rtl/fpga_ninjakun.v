@@ -188,12 +188,13 @@ wire [10:0]	ram_ADR = hs_access ? hs_address[10:0] : CP0AD[10:0];
 wire		ram_WRT = hs_access ? hs_write : (CS_SH0 & CP0WR);
 wire  [7:0]	ram_DIN = hs_access ? hs_data_in : CP0OD;
 wire  [7:0]	ram_DOUT;
+// FES: declare the shared data buses before driving them.
+wire [7:0] SHDT0, SHDT1;
 assign hs_data_out = hs_access ? ram_DOUT : 8'h00;
 assign SHDT0 = hs_access ? 8'h00 : ram_DOUT;
 
 wire RAIDERS5 = HWTYPE == `HW_RAIDERS5;
 
-wire [7:0] SHDT0, SHDT1;
 DPRAM800	shmem(
 	SHCLK, ram_ADR, ram_WRT, ram_DIN, ram_DOUT,
 	SHCLK, {(RAIDERS5 ^ ~CP1AD[10]),CP1AD[9:0]}, CS_SH1 & CP1WR, CP1OD, SHDT1

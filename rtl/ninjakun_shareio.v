@@ -58,9 +58,10 @@ wire [10:0]	SPAAD;
 wire  [7:0]	SPADT;
 
 wire  RAIDERS5 = HWTYPE == `HW_RAIDERS5;
-wire  [7:0]	SCRPX = RAIDERS5 ? SCRPX_CPU : SCRPX_PSG, SCRPY = RAIDERS5 ? SCRPY_CPU : SCRPY_PSG;
+// FES: declare the scroll inputs before the mux for Quartus Pro.
 wire  [7:0]	SCRPX_PSG, SCRPY_PSG;
 reg   [7:0] SCRPX_CPU, SCRPY_CPU;
+wire  [7:0]	SCRPX = RAIDERS5 ? SCRPX_CPU : SCRPX_PSG, SCRPY = RAIDERS5 ? SCRPY_CPU : SCRPY_PSG;
 
 wire  [8:0]	PALET;
 
@@ -149,11 +150,11 @@ module NINJAKUN_CPUMUX
 	input    		CP1RD,
 	input    		CP1WR
 );
-assign     CPSEL = CSIDE;
-
 reg  [7:0] CP0DT, CP1DT;
 reg  [2:0] PHASE;
 reg		  CSIDE;
+// FES: declare CSIDE before use.
+assign     CPSEL = CSIDE;
 always @( posedge SHCLK ) begin	// 24MHz
 	case (PHASE)
 	0: begin CP0DT <= CPIDT; CSIDE <= 1'b0; end
@@ -210,7 +211,6 @@ module NINJAKUN_PSG
 `include "rtl/defs.v"
 
 wire [7:0] OD0, OD1;
-assign OD = psg1cs ? OD1 : OD0;
 
 reg [7:0] SA0, SB0, SC0; wire [7:0] S0x; wire [1:0] S0c;
 reg [7:0] SA1, SB1, SC1; wire [7:0] S1x; wire [1:0] S1c;
@@ -250,6 +250,8 @@ wire psg0bc = psg0cs & ((~WR)|psgxad);
 wire psg1cs = CS & (HWTYPE == `HW_NOVA2001 ? ADR[0] : ADR[1]);
 wire psg1bd = psg1cs & (WR|psgxad);
 wire psg1bc = psg1cs & ((~WR)|psgxad);
+// FES: declare psg1cs before use.
+assign OD = psg1cs ? OD1 : OD0;
 
 wire [7:0] IOA_PSG0, IOB_PSG0;
 wire [7:0] IOA_PSG1, IOB_PSG1;
