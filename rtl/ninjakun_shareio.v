@@ -2,6 +2,8 @@
 
 module NINJAKUN_IO_VIDEO
 (
+    // FES: the palette uses one clock for both writable ports.
+    input MCLK, PAL_CE,
 	input				SHCLK,
 	input				CLK3M,
 	input				RESET,
@@ -96,7 +98,11 @@ assign FGDAT = hs_access ? 8'h00 : fgv_DOUT;
 VDPRAM400x2	fgv( fgv_CLK, fgv_ADR, fgv_WRT, fgv_DIN, fgv_DOUT, VRCLK, FGVAD, FGVDT );
 VDPRAM400x2	bgv( SHCLK, BGADR      , CS_BGV & CPWRT, CPODT, BGDAT, VRCLK, BGVAD, BGVDT );
 DPRAM800		spa( SHCLK, CPADR[10:0], CS_SPA & CPWRT, CPODT, SPDAT, VRCLK, SPAAD, 1'b0, 8'h0, SPADT );
-DPRAM200		pal( SHCLK, CPADR[ 8:0], CS_PAL & CPWRT, CPODT, PLDAT,  VCLK, PALWR ? PALADR : PALET, PALWR, PALDAT, POUT  );
+DPRAM200 pal (
+    .CLK(MCLK),
+    .CE0(~SHCLK), .AD0(CPADR[8:0]), .WE0(CS_PAL & CPWRT), .WD0(CPODT), .RD0(PLDAT),
+    .CE1(PAL_CE), .AD1(PALWR ? {4'b0, PALADR} : PALET), .WE1(PALWR), .WD1(PALDAT), .RD1(POUT)
+);
 
 DSEL5_8B cpxdsel(
 	CPIDT,

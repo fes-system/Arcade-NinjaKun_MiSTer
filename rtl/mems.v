@@ -95,15 +95,17 @@ end
 endmodule
 
 
+// FES: Agilex 5 requires a common clock for two writable RAM ports.
+// Keep each registered read output unchanged during writes and idle phases.
 module DPRAM200
 (
-	input				CL0,
+	input				CLK, CE0,
 	input	   [8:0]	AD0,
 	input				WE0,
 	input      [7:0]	WD0,
 	output reg [7:0]	RD0,
 	
-	input				CL1,
+	input				CE1,
 	input	   [8:0]	AD1,
 	input				WE1,
 	input      [7:0]	WD1,
@@ -112,20 +114,18 @@ module DPRAM200
 
 reg [7:0] core[0:511];
 
-always @( posedge CL0 ) begin
-	if (WE0) begin 
-		core[AD0] <= WD0;
-	end else 
-		RD0 <= core[AD0];
+always @(posedge CLK) begin
+    if (CE0) begin
+        if (WE0) core[AD0] <= WD0;
+        else RD0 <= core[AD0];
+    end
 end
 
-always @( posedge CL1 ) begin
-	if (WE1) begin 
-		core[AD1] <= WD1;
-	end else 
-		RD1 <= core[AD1];
-
+always @(posedge CLK) begin
+    if (CE1) begin
+        if (WE1) core[AD1] <= WD1;
+        else RD1 <= core[AD1];
+    end
 end
 
 endmodule
-

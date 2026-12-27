@@ -54,12 +54,14 @@ assign		hs_data_out = hs_cs_ram ? hs_data_out_ram : hs_data_out_vram;
 
 wire		VCLKx4, VCLK;
 wire		VRAMCL, CLK12M, CLK6M, CLK3M;
+// FES: run both palette ports on MCLK with the original access phases.
+wire PAL_CE;
 NINJAKUN_CLKGEN clkgen
 (
 	MCLK,
 	VCLKx4, VCLK,
 	VRAMCL, PCLK,
-	CLK24M, CLK12M, CLK6M, CLK3M
+	CLK24M, CLK12M, CLK6M, CLK3M, PAL_CE
 );
 
 wire [15:0] CPADR;
@@ -84,7 +86,7 @@ wire  [8:0] PALET;
 wire  [7:0] SCRPX, SCRPY;
 
 NINJAKUN_IO_VIDEO iovid (
-	.SHCLK(CLK24M),
+	.SHCLK(CLK24M), .MCLK(MCLK), .PAL_CE(PAL_CE),
 	.CLK3M(CLK3M),
 	.RESET(RESET),
 	.VRCLK(VRAMCL),.VCLKx4(VCLKx4),.VCLK(VCLK),.PH(PH),.PV(PV),
