@@ -17,7 +17,8 @@ module NINJAKUN_CLKGEN
 	output  PAL_CE
 );
 
-reg [3:0] CLKDIV;
+// FES: fix the FPGA startup phase so generated clocks have known edges.
+reg [3:0] CLKDIV = 4'd0;
 always @( posedge MCLK ) CLKDIV <= CLKDIV+1;
 
 // FES: use the pre-increment phase for the palette's VCLK rising edge.

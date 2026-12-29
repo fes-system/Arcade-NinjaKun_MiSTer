@@ -157,7 +157,12 @@ module NINJAKUN_CPUMUX
 	input    		CP1WR
 );
 reg  [7:0] CP0DT, CP1DT;
-reg  [2:0] PHASE;
+// FES: match the FPGA's zero startup state for both CPU clock phases.
+reg  [2:0] PHASE = 3'd0;
+initial begin
+    CP0CL = 1'b0;
+    CP1CL = 1'b0;
+end
 reg		  CSIDE;
 // FES: declare CSIDE before use.
 assign     CPSEL = CSIDE;

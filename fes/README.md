@@ -21,3 +21,15 @@ High scores are not saved.
 - CPU and pixel accesses share one 48 MHz palette RAM port. Enables
   select the original 24 MHz CPU and 6 MHz pixel rising edges. The pixel
   port runs on phase 3 and the CPU port on even phases of the divider.
+
+- The video divider and CPU phase counter start at their FPGA zero state.
+  `fes/port.sdc` constrains the resulting phase-specific divider and CPU clocks.
+- The PSG envelope loads synchronously on the register write; reset remains
+  asynchronous. This avoids treating the generated envelope reset as a clock.
+
+## Clock checks
+
+From the repository root, `tclsh fes/tests/check_sdc.tcl` checks the clock
+edge mappings. With Icarus Verilog installed, compile `fes/tests/clock_phase_tb.v`
+with `rtl/ninjakun_clkgen.v` and `rtl/ninjakun_shareio.v` (include `rtl/`)
+and run the resulting simulation to check both CPU clock phases.
