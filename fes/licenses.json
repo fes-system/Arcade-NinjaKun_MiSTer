@@ -1,0 +1,182 @@
+{
+  "expression": "BSD-3-Clause AND GPL-3.0-only AND GPL-3.0-or-later",
+  "files": [
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-only",
+      "path": "Arcade-NinjaKun.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) MikeJ - Jan 2005"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/YM2149_linmix_sep.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80_ALU.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80_MCode.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80_Pack.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80_Reg.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/cpu/T80s.vhd"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [],
+      "license": "GPL-3.0-only",
+      "path": "rtl/defs.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/fes_linebuf.v"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [
+        "Copyright (c) 2011,19 MiSTer-X"
+      ],
+      "license": "GPL-3.0-only",
+      "path": "rtl/fpga_ninjakun.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2021 Alan Steremberg",
+        "Copyright (c) 2021 Jim Gregory"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/hiscore.v"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [
+        "Copyright (c) 2011 MiSTer-X"
+      ],
+      "license": "GPL-3.0-only",
+      "path": "rtl/mems.v"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [
+        "Copyright (c) 2011 MiSTer-X"
+      ],
+      "license": "GPL-3.0-only",
+      "path": "rtl/ninjakun_adec.v"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [
+        "Copyright (c) 2011 MiSTer-X"
+      ],
+      "license": "GPL-3.0-only",
+      "path": "rtl/ninjakun_clkgen.v"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [
+        "Copyright (c) 2011 MiSTer-X"
+      ],
+      "license": "GPL-3.0-only",
+      "path": "rtl/ninjakun_inp.v"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [
+        "Copyright (c) 2011,19 MiSTer-X"
+      ],
+      "license": "GPL-3.0-only",
+      "path": "rtl/ninjakun_shareio.v"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [
+        "Copyright (c) 2011,19 MiSTer-X"
+      ],
+      "license": "GPL-3.0-only",
+      "path": "rtl/ninjakun_sprite.v"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [
+        "Copyright (c) 2011,19 MiSTer-X"
+      ],
+      "license": "GPL-3.0-only",
+      "path": "rtl/ninjakun_video.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2021 Jim Gregory"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/pause.v"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [
+        "Copyright (c) 2019 MiSTer-X"
+      ],
+      "license": "GPL-3.0-only",
+      "path": "rtl/roms.v"
+    },
+    {
+      "basis": "repository: LICENSE",
+      "copyright": [
+        "Copyright (c) 2011 MiSTer-X"
+      ],
+      "license": "GPL-3.0-only",
+      "path": "rtl/z80ip.v"
+    }
+  ],
+  "format": 1,
+  "problems": [],
+  "project": "Arcade-NinjaKun",
+  "root_licence_files": [
+    "LICENSE"
+  ]
+}

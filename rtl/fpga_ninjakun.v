@@ -54,12 +54,14 @@ assign		hs_data_out = hs_cs_ram ? hs_data_out_ram : hs_data_out_vram;
 
 wire		VCLKx4, VCLK;
 wire		VRAMCL, CLK12M, CLK6M, CLK3M;
+// FES: run both palette ports on MCLK with the original access phases.
+wire PAL_CE;
 NINJAKUN_CLKGEN clkgen
 (
 	MCLK,
 	VCLKx4, VCLK,
 	VRAMCL, PCLK,
-	CLK24M, CLK12M, CLK6M, CLK3M
+	CLK24M, CLK12M, CLK6M, CLK3M, PAL_CE
 );
 
 wire [15:0] CPADR;
@@ -73,7 +75,7 @@ NINJAKUN_MAIN main (
 	ROMCL, ROMAD, ROMDT, ROMEN,
 	pause,
 	
-	hs_address,hs_data_in,hs_data_out_ram,hs_write & hs_cs_ram,hs_access
+	hs_address,hs_data_in,hs_data_out_ram,hs_write & hs_cs_ram,hs_access, MCLK
 );
 
 wire  [9:0] FGVAD, BGVAD;
@@ -84,7 +86,7 @@ wire  [8:0] PALET;
 wire  [7:0] SCRPX, SCRPY;
 
 NINJAKUN_IO_VIDEO iovid (
-	.SHCLK(CLK24M),
+	.SHCLK(CLK24M), .MCLK(MCLK), .PAL_CE(PAL_CE),
 	.CLK3M(CLK3M),
 	.RESET(RESET),
 	.VRCLK(VRAMCL),.VCLKx4(VCLKx4),.VCLK(VCLK),.PH(PH),.PV(PV),
@@ -137,10 +139,11 @@ module NINJAKUN_MAIN
 	input	 [7:0]	hs_data_in,
 	output [7:0]	hs_data_out,
 	input			hs_write,
-	input			hs_access
+	input			hs_access,
+	input			MCLK
 );
 
-`include "rtl/defs.v"
+`include "defs.v" // FES: Quartus resolves includes relative to this RTL file.
 
 wire	SHCLK = CLK24M;
 wire	INPCL = CLK24M;
@@ -188,15 +191,17 @@ wire [10:0]	ram_ADR = hs_access ? hs_address[10:0] : CP0AD[10:0];
 wire		ram_WRT = hs_access ? hs_write : (CS_SH0 & CP0WR);
 wire  [7:0]	ram_DIN = hs_access ? hs_data_in : CP0OD;
 wire  [7:0]	ram_DOUT;
+// FES: declare the shared data buses before driving them.
+wire [7:0] SHDT0, SHDT1;
 assign hs_data_out = hs_access ? ram_DOUT : 8'h00;
 assign SHDT0 = hs_access ? 8'h00 : ram_DOUT;
 
 wire RAIDERS5 = HWTYPE == `HW_RAIDERS5;
 
-wire [7:0] SHDT0, SHDT1;
-DPRAM800	shmem(
-	SHCLK, ram_ADR, ram_WRT, ram_DIN, ram_DOUT,
-	SHCLK, {(RAIDERS5 ^ ~CP1AD[10]),CP1AD[9:0]}, CS_SH1 & CP1WR, CP1OD, SHDT1
+// The shared RAM ports both use SHCLK. Pre-read before its rising edge and commit writes just after that edge.
+DPRAM800_PHASED shmem(
+    MCLK, SHCLK, ram_ADR, ram_WRT, ram_DIN, ram_DOUT,
+    {(RAIDERS5 ^ ~CP1AD[10]),CP1AD[9:0]}, CS_SH1 & CP1WR, CP1OD, SHDT1
 );
 
 wire [7:0] INPD0, INPD1;

@@ -15,7 +15,7 @@ module NINJAKUN_SADEC
 	input CPSEL
 );
 
-`include "rtl/defs.v"
+`include "defs.v" // FES: Quartus resolves includes relative to this RTL file.
 
 reg CS_PSG_1,CS_FGV_1, CS_BGV_1, CS_SPA_1, CS_PAL_1, CS_SCRX_1, CS_SCRY_1;
 
@@ -108,15 +108,16 @@ module NINJAKUN_ADEC
 	input    [1:0] HWTYPE
 );
 
-`include "rtl/defs.v"
+`include "defs.v" // FES: Quartus resolves includes relative to this RTL file.
 
+// FES: declare the decoder results before wiring them to outputs.
+reg CS_IN0_1, CS_IN1_1, CS_SH0_1, CS_SH1_1, SYNWR0_1, SYNWR1_1;
 assign CS_IN0 = CS_IN0_1;
 assign CS_IN1 = CS_IN1_1;
 assign CS_SH0 = CS_SH0_1;
 assign CS_SH1 = CS_SH1_1;
 assign SYNWR0 = SYNWR0_1;
 assign SYNWR1 = SYNWR1_1;
-reg CS_IN0_1, CS_IN1_1, CS_SH0_1, CS_SH1_1, SYNWR0_1, SYNWR1_1;
 
 always @(*) begin
 	CS_IN0_1 = (CP0AD[15:2] == 14'b1010_0000_0000_00);

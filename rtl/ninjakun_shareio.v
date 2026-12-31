@@ -2,6 +2,8 @@
 
 module NINJAKUN_IO_VIDEO
 (
+    // FES: the palette uses one clock for both writable ports.
+    input MCLK, PAL_CE,
 	input				SHCLK,
 	input				CLK3M,
 	input				RESET,
@@ -48,7 +50,7 @@ module NINJAKUN_IO_VIDEO
 	input			hs_write,
 	input			hs_access
 );
-`include "rtl/defs.v"
+`include "defs.v" // FES: Quartus resolves includes relative to this RTL file.
 
 wire  [9:0]	FGVAD;
 wire [15:0]	FGVDT;
@@ -58,9 +60,10 @@ wire [10:0]	SPAAD;
 wire  [7:0]	SPADT;
 
 wire  RAIDERS5 = HWTYPE == `HW_RAIDERS5;
-wire  [7:0]	SCRPX = RAIDERS5 ? SCRPX_CPU : SCRPX_PSG, SCRPY = RAIDERS5 ? SCRPY_CPU : SCRPY_PSG;
+// FES: declare the scroll inputs before the mux for Quartus Pro.
 wire  [7:0]	SCRPX_PSG, SCRPY_PSG;
 reg   [7:0] SCRPX_CPU, SCRPY_CPU;
+wire  [7:0]	SCRPX = RAIDERS5 ? SCRPX_CPU : SCRPX_PSG, SCRPY = RAIDERS5 ? SCRPY_CPU : SCRPY_PSG;
 
 wire  [8:0]	PALET;
 
@@ -95,7 +98,11 @@ assign FGDAT = hs_access ? 8'h00 : fgv_DOUT;
 VDPRAM400x2	fgv( fgv_CLK, fgv_ADR, fgv_WRT, fgv_DIN, fgv_DOUT, VRCLK, FGVAD, FGVDT );
 VDPRAM400x2	bgv( SHCLK, BGADR      , CS_BGV & CPWRT, CPODT, BGDAT, VRCLK, BGVAD, BGVDT );
 DPRAM800		spa( SHCLK, CPADR[10:0], CS_SPA & CPWRT, CPODT, SPDAT, VRCLK, SPAAD, 1'b0, 8'h0, SPADT );
-DPRAM200		pal( SHCLK, CPADR[ 8:0], CS_PAL & CPWRT, CPODT, PLDAT,  VCLK, PALWR ? PALADR : PALET, PALWR, PALDAT, POUT  );
+DPRAM200 pal (
+    .CLK(MCLK),
+    .CE0(~SHCLK), .AD0(CPADR[8:0]), .WE0(CS_PAL & CPWRT), .WD0(CPODT), .RD0(PLDAT),
+    .CE1(PAL_CE), .AD1(PALWR ? {4'b0, PALADR} : PALET), .WE1(PALWR), .WD1(PALDAT), .RD1(POUT)
+);
 
 DSEL5_8B cpxdsel(
 	CPIDT,
@@ -149,11 +156,16 @@ module NINJAKUN_CPUMUX
 	input    		CP1RD,
 	input    		CP1WR
 );
-assign     CPSEL = CSIDE;
-
 reg  [7:0] CP0DT, CP1DT;
-reg  [2:0] PHASE;
+// FES: match the FPGA's zero startup state for both CPU clock phases.
+reg  [2:0] PHASE = 3'd0;
+initial begin
+    CP0CL = 1'b0;
+    CP1CL = 1'b0;
+end
 reg		  CSIDE;
+// FES: declare CSIDE before use.
+assign     CPSEL = CSIDE;
 always @( posedge SHCLK ) begin	// 24MHz
 	case (PHASE)
 	0: begin CP0DT <= CPIDT; CSIDE <= 1'b0; end
@@ -207,10 +219,9 @@ module NINJAKUN_PSG
 	input [7:0] 	CTR2,
 	input VBLK
 );
-`include "rtl/defs.v"
+`include "defs.v" // FES: Quartus resolves includes relative to this RTL file.
 
 wire [7:0] OD0, OD1;
-assign OD = psg1cs ? OD1 : OD0;
 
 reg [7:0] SA0, SB0, SC0; wire [7:0] S0x; wire [1:0] S0c;
 reg [7:0] SA1, SB1, SC1; wire [7:0] S1x; wire [1:0] S1c;
@@ -250,6 +261,8 @@ wire psg0bc = psg0cs & ((~WR)|psgxad);
 wire psg1cs = CS & (HWTYPE == `HW_NOVA2001 ? ADR[0] : ADR[1]);
 wire psg1bd = psg1cs & (WR|psgxad);
 wire psg1bc = psg1cs & ((~WR)|psgxad);
+// FES: declare psg1cs before use.
+assign OD = psg1cs ? OD1 : OD0;
 
 wire [7:0] IOA_PSG0, IOB_PSG0;
 wire [7:0] IOA_PSG1, IOB_PSG1;

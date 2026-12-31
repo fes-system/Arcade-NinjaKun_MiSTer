@@ -192,7 +192,6 @@ assign downloading_dump = ioctl_download && (ioctl_index==HS_DUMPINDEX);
 assign uploading_dump = ioctl_upload && (ioctl_index==HS_DUMPINDEX);
 assign ram_intent_read = reading_scores | checking_scores;
 assign ram_intent_write = writing_scores;
-assign ram_address = ram_addr[HS_ADDRESSWIDTH-1:0];
 
 reg	[(SM_STATEWIDTH-1):0]		state = SM_INIT_RESTORE;			// Current state machine index
 reg	[(SM_STATEWIDTH-1):0]		next_state = SM_INIT_RESTORE;		// Next state machine index to move to after wait timer expires
@@ -213,6 +212,8 @@ reg	[7:0]								last_data_from_hps3;		// Last cycle +2 HPS IO data out
 reg										last_OSD_STATUS;			// Last cycle OSD status
 
 reg	[24:0]							ram_addr;					// Target RAM address for hiscore read/write
+// FES: slice the address after its declaration for Quartus Pro.
+assign ram_address = ram_addr[HS_ADDRESSWIDTH-1:0];
 reg	[24:0]							base_io_addr;
 wire	[23:0]							addr_base /* synthesis keep */;
 wire	[(CFG_LENGTHWIDTH*8)-1:0]	length;
