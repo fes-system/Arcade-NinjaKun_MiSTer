@@ -75,7 +75,7 @@ NINJAKUN_MAIN main (
 	ROMCL, ROMAD, ROMDT, ROMEN,
 	pause,
 	
-	hs_address,hs_data_in,hs_data_out_ram,hs_write & hs_cs_ram,hs_access
+	hs_address,hs_data_in,hs_data_out_ram,hs_write & hs_cs_ram,hs_access, MCLK
 );
 
 wire  [9:0] FGVAD, BGVAD;
@@ -139,7 +139,8 @@ module NINJAKUN_MAIN
 	input	 [7:0]	hs_data_in,
 	output [7:0]	hs_data_out,
 	input			hs_write,
-	input			hs_access
+	input			hs_access,
+	input			MCLK
 );
 
 `include "defs.v" // FES: Quartus resolves includes relative to this RTL file.
@@ -197,9 +198,10 @@ assign SHDT0 = hs_access ? 8'h00 : ram_DOUT;
 
 wire RAIDERS5 = HWTYPE == `HW_RAIDERS5;
 
-DPRAM800	shmem(
-	SHCLK, ram_ADR, ram_WRT, ram_DIN, ram_DOUT,
-	SHCLK, {(RAIDERS5 ^ ~CP1AD[10]),CP1AD[9:0]}, CS_SH1 & CP1WR, CP1OD, SHDT1
+// The shared RAM ports both use SHCLK. Pre-read before its rising edge and commit writes just after that edge.
+DPRAM800_PHASED shmem(
+    MCLK, SHCLK, ram_ADR, ram_WRT, ram_DIN, ram_DOUT,
+    {(RAIDERS5 ^ ~CP1AD[10]),CP1AD[9:0]}, CS_SH1 & CP1WR, CP1OD, SHDT1
 );
 
 wire [7:0] INPD0, INPD1;

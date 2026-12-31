@@ -61,6 +61,42 @@ end
 endmodule
 
 
+// FES: the shared RAM has two ports clocked by the same 24 MHz divider.
+// Pre-read on the intervening falling MCLK edge, capture at the next SHCLK
+// edge, then commit both writes on the following falling MCLK edge. The RAM
+// only reads in the low phase and writes in the high phase; no read overlaps
+// any write. no_rw_check is safe only while this phase invariant holds.
+// The two-process reference has an unspecified simultaneous same-address
+// write race. Port 1 wins that case, as in the reference simulation.
+module DPRAM800_PHASED(
+    input MCLK, input SHCLK,
+    input [10:0] AD0, input WE0, input [7:0] WD0, output reg [7:0] RD0,
+    input [10:0] AD1, input WE1, input [7:0] WD1, output reg [7:0] RD1
+);
+(* ramstyle = "M20K, no_rw_check" *) reg [7:0] core [0:2047];
+reg [10:0] addr0_hold, addr1_hold;
+reg we0_hold, we1_hold;
+reg [7:0] data0_hold, data1_hold, read0, read1;
+wire [10:0] addr0 = SHCLK ? addr0_hold : AD0;
+wire [10:0] addr1 = SHCLK ? addr1_hold : AD1;
+always @(posedge SHCLK) begin
+    addr0_hold <= AD0; addr1_hold <= AD1;
+    we0_hold <= WE0; we1_hold <= WE1;
+    data0_hold <= WD0; data1_hold <= WD1;
+    if (!WE0) RD0 <= read0;
+    if (!WE1) RD1 <= read1;
+end
+always @(negedge MCLK) begin
+    if (SHCLK && we0_hold && !(we1_hold && addr0_hold == addr1_hold))
+        core[addr0] <= data0_hold;
+    if (!SHCLK) read0 <= core[addr0];
+end
+always @(negedge MCLK) begin
+    if (SHCLK && we1_hold) core[addr1] <= data1_hold;
+    if (!SHCLK) read1 <= core[addr1];
+end
+endmodule
+
 module DPRAM400
 (
 	input				CL0,

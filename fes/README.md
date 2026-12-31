@@ -33,3 +33,14 @@ From the repository root, `tclsh fes/tests/check_sdc.tcl` checks the clock
 edge mappings. With Icarus Verilog installed, compile `fes/tests/clock_phase_tb.v`
 with `rtl/ninjakun_clkgen.v` and `rtl/ninjakun_shareio.v` (include `rtl/`)
 and run the resulting simulation to check both CPU clock phases.
+
+The shared CPU RAM reads on a falling 48 MHz edge before each 24 MHz
+consumer edge and commits writes on the following falling edge. A pair of
+writes to the same address was an unspecified race in the original model;
+the new RAM selects port 1 in that case. `fes/tests/shared_ram_tb.v` compares
+the old and new RAM at their consumer edges and after reads, including
+cross-port collisions and simultaneous writes. `fes/tests/main_phase_tb.v`
+compares the real phase clocks, address decoder, and high-score mux against
+`fes/tests/reference_main.v` with synthetic CPU drivers. These simulations do
+not replace timing analysis or physical testing. Run Verilator through the FES
+build queue on a listed host.
